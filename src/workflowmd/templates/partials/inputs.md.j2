@@ -1,0 +1,9 @@
+{% if workflow.inputs -%}
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+{% for i in workflow.inputs -%}
+| `{{ i.name }}` | {{ i.type }} | {{ "yes" if i.required else "no" }} | {% if i.formatted_default %}`{{ i.formatted_default }}`{% endif %} | {{ i.description | replace("|", "\\|") }} |
+{% endfor -%}
+{% else -%}
+_None_
+{% endif -%}

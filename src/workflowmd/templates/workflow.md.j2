@@ -1,0 +1,20 @@
+# {{ workflow.name }}
+
+{% if docs.description -%}
+{{ docs.description }}
+
+{% endif -%}
+## Definition
+
+### Inputs
+
+{% include "partials/inputs.md.j2" %}
+### Secrets
+
+{% include "partials/secrets.md.j2" %}
+### Outputs
+
+{% include "partials/outputs.md.j2" %}
+## Examples
+
+{% include "partials/examples.md.j2" -%}

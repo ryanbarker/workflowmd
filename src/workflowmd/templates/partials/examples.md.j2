@@ -1,0 +1,9 @@
+{% if docs.examples -%}
+{% for e in docs.examples -%}
+{% include "partials/example.md.j2" -%}
+{% if not loop.last %}
+{% endif -%}
+{% endfor -%}
+{% else -%}
+No examples provided
+{% endif -%}

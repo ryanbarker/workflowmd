@@ -1,0 +1,9 @@
+### {{ e.title }}
+
+{% if e.description -%}
+{{ e.description }}
+
+{% endif -%}
+```yaml
+{{ e.caller_snippet(workflow.uses) }}
+```

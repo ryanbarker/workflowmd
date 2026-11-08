@@ -1,0 +1,47 @@
+name: Deploy
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: Target environment to deploy to
+        type: string
+        required: true
+      python-version:
+        description: Python version used for the build
+        type: string
+        required: false
+        default: "3.12"
+      run-tests:
+        description: Run the test suite before deploying
+        type: boolean
+        required: false
+        default: true
+    secrets:
+      deploy-token:
+        description: Token used to authenticate with the deploy target
+        required: true
+      slack-webhook:
+        description: Webhook for deploy notifications
+        required: false
+    outputs:
+      deploy-url:
+        description: URL of the deployed application
+        value: ${{ jobs.deploy.outputs.url }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.release.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python-version }}
+      - if: ${{ inputs.run-tests }}
+        run: pytest
+      - id: release
+        run: ./deploy.sh "${{ inputs.environment }}"
+        env:
+          DEPLOY_TOKEN: ${{ secrets.deploy-token }}

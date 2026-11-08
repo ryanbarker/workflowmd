@@ -1,0 +1,21 @@
+description: |
+  Deploys the application to the chosen environment.
+  Runs the test suite first unless run-tests is false.
+
+examples:
+  - title: Deploy to staging
+    description: Skips tests for a quick staging deploy.
+    with:
+      environment: staging
+      run-tests: false
+    secrets:
+      deploy-token: ${{ secrets.STAGING_TOKEN }}
+
+  - title: Deploy to production
+    description: Runs the full test suite and sends a Slack notification.
+    with:
+      environment: production
+      python-version: "3.12"
+    secrets:
+      deploy-token: ${{ secrets.PROD_TOKEN }}
+      slack-webhook: ${{ secrets.SLACK_WEBHOOK }}

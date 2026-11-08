@@ -1,0 +1,9 @@
+{% if workflow.outputs -%}
+| Name | Description |
+| --- | --- |
+{% for o in workflow.outputs -%}
+| `{{ o.name }}` | {{ o.description | replace("|", "\\|") }} |
+{% endfor -%}
+{% else -%}
+_None_
+{% endif -%}
