@@ -91,7 +91,11 @@ class TestWorkflowDefinition:
 
         # Then
         environment, python_version, run_tests = workflow.inputs
-        assert (environment.type, environment.required, environment.default) == ("string", True, None)
+        assert (environment.type, environment.required, environment.default) == (
+            "string",
+            True,
+            None,
+        )
         assert (python_version.required, python_version.default) == (False, "3.12")
         assert (run_tests.type, run_tests.default) == ("boolean", True)
         assert workflow.secrets[0].required is True
@@ -115,7 +119,9 @@ class TestWorkflowDefinition:
         workflow = WorkflowDefinition.from_workflow(raw, Path("bare.yaml"))
 
         # Then
-        assert workflow.inputs == workflow.secrets == workflow.outputs == []
+        assert workflow.inputs == []
+        assert workflow.secrets == []
+        assert workflow.outputs == []
 
     def test_on_key_parsed_as_boolean_true(self):
         # Given

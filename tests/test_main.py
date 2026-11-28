@@ -226,7 +226,8 @@ class TestCheckExamples:
 
         # Then
         assert problems == [
-            "examples -> 0 (T): 'colour' is not a declared workflow input (declared: env, debug, count)"
+            "examples -> 0 (T): 'colour' is not a declared workflow input "
+            "(declared: env, debug, count)"
         ]
 
     def test_unknown_secret(self, workflow):
@@ -365,9 +366,7 @@ class TestRender:
         assert "| `deploy-token` | yes |" in text
         assert "Inputs" not in text
 
-    def test_custom_template_can_override_a_partial(
-        self, workflow_file: Path, tmp_path: Path
-    ):
+    def test_custom_template_can_override_a_partial(self, workflow_file: Path, tmp_path: Path):
         # Given
         templates = tmp_path / "templates"
         (templates / "partials").mkdir(parents=True)
@@ -403,9 +402,7 @@ class TestRender:
         # Then
         assert "not a reusable workflow" in str(excinfo.value)
 
-    def test_example_not_matching_workflow_raises(
-        self, workflow_file: Path, write, tmp_path: Path
-    ):
+    def test_example_not_matching_workflow_raises(self, workflow_file: Path, write, tmp_path: Path):
         # Given
         metadata = write("m.yaml", "examples:\n  - title: T\n    with: {colour: red}\n")
 

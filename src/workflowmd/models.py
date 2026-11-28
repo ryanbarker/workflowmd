@@ -61,7 +61,7 @@ class WorkflowDefinition(BaseModel):
         call = triggers.get("workflow_call") if isinstance(triggers, dict) else None
         call = call or {}
 
-        def build(model: type[BaseModel], section: str, items: Any) -> list:
+        def build(model: type[BaseModel], section: str, items: Any) -> list[Any]:
             built = []
             for key, spec in (items or {}).items():
                 if spec is not None and not isinstance(spec, dict):

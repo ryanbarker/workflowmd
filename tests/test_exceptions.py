@@ -8,9 +8,7 @@ from workflowmd.exceptions import (
 )
 
 
-@pytest.mark.parametrize(
-    "error_class", [WorkflowFileError, MetadataFileError, ExampleValueError]
-)
+@pytest.mark.parametrize("error_class", [WorkflowFileError, MetadataFileError, ExampleValueError])
 def test_errors_subclass_workflowmd_error(error_class):
     # When
     is_subclass = issubclass(error_class, WorkflowMdError)
