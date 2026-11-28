@@ -107,9 +107,9 @@ def _check_examples(docs: WorkflowMetadata, workflow: WorkflowDefinition) -> Non
 
 def render(
     workflow_path: Path,
-    template_path: Path,
     output_path: Path,
     metadata_path: Path | None = None,
+    template_path: Path = DEFAULT_TEMPLATE,
     metadata_model: type[WorkflowMetadata] = WorkflowMetadata,
 ) -> None:
     workflow = _load_workflow(workflow_path)

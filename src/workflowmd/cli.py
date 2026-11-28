@@ -38,7 +38,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> None:
     args = build_parser().parse_args()
     try:
-        render(args.workflow, args.template, args.output, args.metadata)
+        render(args.workflow, args.output, args.metadata, args.template)
     except WorkflowFileError as exc:
         sys.exit(f"error: invalid workflow file {args.workflow}:\n  - {exc}")
     except MetadataFileError as exc:

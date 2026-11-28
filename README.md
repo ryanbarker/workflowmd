@@ -28,7 +28,7 @@ From Python, you can define your own metadata model with extra fields and pass i
 ```python
 from pathlib import Path
 
-from workflowmd import DEFAULT_TEMPLATE, WorkflowMetadata, render
+from workflowmd import WorkflowMetadata, render
 
 
 class TeamMetadata(WorkflowMetadata):
@@ -38,9 +38,9 @@ class TeamMetadata(WorkflowMetadata):
 
 render(
     Path("deploy.yaml"),
-    Path("my_template.md.j2"),
     Path("output/deploy.md"),
     metadata_path=Path("deploy.docs.yaml"),
+    template_path=Path("my_template.md.j2"),  # optional
     metadata_model=TeamMetadata,
 )
 ```

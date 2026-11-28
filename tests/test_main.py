@@ -4,7 +4,6 @@ import pytest
 
 from workflowmd.exceptions import ExampleValueError, MetadataFileError, WorkflowFileError
 from workflowmd.main import (
-    DEFAULT_TEMPLATE,
     _check_examples,
     _load_metadata,
     _load_workflow,
@@ -292,7 +291,7 @@ class TestRender:
         output = tmp_path / "deploy.md"
 
         # When
-        render(workflow_file, DEFAULT_TEMPLATE, output, metadata_file)
+        render(workflow_file, output, metadata_file)
 
         # Then
         text = output.read_text()
@@ -318,7 +317,7 @@ class TestRender:
         output = tmp_path / "deploy.md"
 
         # When
-        render(workflow_file, DEFAULT_TEMPLATE, output)
+        render(workflow_file, output)
 
         # Then
         text = output.read_text()
@@ -332,7 +331,7 @@ class TestRender:
         output = tmp_path / "bare.md"
 
         # When
-        render(workflow, DEFAULT_TEMPLATE, output)
+        render(workflow, output)
 
         # Then
         assert output.read_text().count("_None_") == 3
@@ -342,7 +341,7 @@ class TestRender:
         output = tmp_path / "nested" / "dir" / "deploy.md"
 
         # When
-        render(workflow_file, DEFAULT_TEMPLATE, output)
+        render(workflow_file, output)
 
         # Then
         assert output.exists()
@@ -358,7 +357,7 @@ class TestRender:
         output = tmp_path / "out.md"
 
         # When
-        render(workflow_file, template, output)
+        render(workflow_file, output, template_path=template)
 
         # Then
         text = output.read_text()
@@ -375,7 +374,7 @@ class TestRender:
         output = tmp_path / "out.md"
 
         # When
-        render(workflow_file, templates / "main.md.j2", output)
+        render(workflow_file, output, template_path=templates / "main.md.j2")
 
         # Then
         assert output.read_text() == "OVERRIDDEN\n"
@@ -386,7 +385,7 @@ class TestRender:
 
         # When
         with pytest.raises(Exception) as excinfo:
-            render(workflow_file, template, tmp_path / "out.md")
+            render(workflow_file, tmp_path / "out.md", template_path=template)
 
         # Then
         assert "name" in str(excinfo.value)
@@ -397,7 +396,7 @@ class TestRender:
 
         # When
         with pytest.raises(WorkflowFileError) as excinfo:
-            render(workflow, DEFAULT_TEMPLATE, tmp_path / "o.md")
+            render(workflow, tmp_path / "o.md")
 
         # Then
         assert "not a reusable workflow" in str(excinfo.value)
@@ -408,7 +407,7 @@ class TestRender:
 
         # When
         with pytest.raises(ExampleValueError) as excinfo:
-            render(workflow_file, DEFAULT_TEMPLATE, tmp_path / "o.md", metadata)
+            render(workflow_file, tmp_path / "o.md", metadata)
 
         # Then
         assert any("colour" in p for p in excinfo.value.problems)
@@ -428,7 +427,13 @@ class TestCustomMetadataModel:
         output = tmp_path / "out.md"
 
         # When
-        render(workflow_file, template, output, metadata, metadata_model=self.TeamMetadata)
+        render(
+            workflow_file,
+            output,
+            metadata,
+            template_path=template,
+            metadata_model=self.TeamMetadata,
+        )
 
         # Then
         assert output.read_text() == "platform: ci,deploy\n"
@@ -439,7 +444,7 @@ class TestCustomMetadataModel:
         output = tmp_path / "out.md"
 
         # When
-        render(workflow_file, DEFAULT_TEMPLATE, output, metadata, metadata_model=self.TeamMetadata)
+        render(workflow_file, output, metadata, metadata_model=self.TeamMetadata)
 
         # Then
         assert "No examples provided" in output.read_text()
@@ -452,7 +457,6 @@ class TestCustomMetadataModel:
         with pytest.raises(ExampleValueError) as excinfo:
             render(
                 workflow_file,
-                DEFAULT_TEMPLATE,
                 tmp_path / "o.md",
                 metadata,
                 metadata_model=self.TeamMetadata,
@@ -469,7 +473,6 @@ class TestCustomMetadataModel:
         with pytest.raises(MetadataFileError) as excinfo:
             render(
                 workflow_file,
-                DEFAULT_TEMPLATE,
                 tmp_path / "o.md",
                 metadata,
                 metadata_model=self.TeamMetadata,
@@ -483,7 +486,6 @@ class TestCustomMetadataModel:
         with pytest.raises(MetadataFileError) as excinfo:
             render(
                 workflow_file,
-                DEFAULT_TEMPLATE,
                 tmp_path / "o.md",
                 metadata_model=self.TeamMetadata,
             )
@@ -499,7 +501,6 @@ class TestCustomMetadataModel:
         with pytest.raises(MetadataFileError) as excinfo:
             render(
                 workflow_file,
-                DEFAULT_TEMPLATE,
                 tmp_path / "o.md",
                 metadata,
                 metadata_model=self.TeamMetadata,
