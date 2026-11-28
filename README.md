@@ -1,29 +1,84 @@
 # WorkflowMD
 
+Nice docs with correct examples for your GitHub reusable workflows.
+
+![workflowmd demo](docs/demo.gif)
+
+**WorkflowMD** generates Markdown docs for your GitHub reusable workflows, using a metadata file that includes a description and examples which are validated when rendering to ensure your docs are correct.
+
+Note, the screen capture demo shows stylised output using [MkDocs Material](https://squidfunk.github.io/mkdocs-material/) with a [custom CSS](docs/demo.css). This is just an example usage, and not a requirement.
+
+## Requirements
+
+- Python 3.11+
+
+The GitHub workflow files must have `on: workflow_call`.
+
+## Installation
+
+TODO
+
 ## Usage
 
+Show usage and options:
+
 ```sh
-workflowmd tests/fixtures/deploy.yaml -m tests/fixtures/deploy.docs.yaml -o output/deploy.md
+workflowmd --help
 ```
 
-This reads the reusable workflow `deploy.yaml` and the optional metadata file `deploy.docs.yaml`, and writes the Markdown to `output/deploy.md`.
+Generate the Markdown file using the following command:
 
-### Options
+```sh
+workflowmd <workflow-file> -o <output-file>
+```
 
-| Flag | Description |
-| --- | --- |
-| `workflow` | Path to the reusable workflow (`on: workflow_call`) |
-| `-m`, `--metadata` | Optional metadata file with a description and examples |
-| `-t`, `--template` | Optional custom Jinja2 template |
-| `-o`, `--output` | Output Markdown file (required) |
+If you want to include a description and examples, specify a metadata file with `-m`:
 
-### Output
+```sh
+workflowmd <workflow-file> -m <metadata-file> -o <output-file>
+```
 
-The generated Markdown has the workflow name as the title, then the description, then a Definition section with Inputs, Secrets and Outputs tables, then an Examples section with a caller snippet for each example.
+An example metadata file:
 
-## Advanced: custom metadata model
+```yaml
+description: |
+  Deploys the application to the chosen environment.
+  Runs the test suite first unless run-tests is false.
 
-From Python, you can define your own metadata model with extra fields and pass it to `render`. It must subclass `WorkflowMetadata`, so `description` and `examples` are inherited and stay optional.
+examples:
+  - title: Deploy to staging
+    description: Skips tests for a quick staging deploy.
+    with:
+      environment: staging
+      run-tests: false
+    secrets:
+      deploy-token: ${{ secrets.STAGING_TOKEN }}
+
+  - title: Deploy to production
+    description: Runs the full test suite and sends a Slack notification.
+    with:
+      environment: production
+      python-version: "3.12"
+    secrets:
+      deploy-token: ${{ secrets.PROD_TOKEN }}
+      slack-webhook: ${{ secrets.SLACK_WEBHOOK }}
+```
+
+Both `description` and `examples` are optional. The `with` and `secrets` values in each example are validated against the workflow's declared inputs and secrets when rendering.
+
+### Advanced: Custom template
+
+If you would like to use a custom template, for example to reorder/exclude sections, change headings, etc. this can be done using `-t`:
+
+```sh
+workflowmd <workflow-file> -t <template-file> -o <output-file>
+```
+
+We're using [Jinja2](https://jinja.palletsprojects.com/) templates. The context includes a `WorkflowDefinition` instance as `workflow` and a `WorkflowMetadata` instance as `docs`. Feel free to use the existing partials [here](src/workflowmd/templates/partials).
+
+### Advanced: Custom metadata model
+
+If you would like to extend the `WorkflowMetadata` model to include your own fields which can be read in from the metadata file, you can call the `render` function directly and specify a `metadata_model`.
 
 ```python
 from pathlib import Path
@@ -37,20 +92,30 @@ class TeamMetadata(WorkflowMetadata):
 
 
 render(
-    Path("deploy.yaml"),
-    Path("output/deploy.md"),
-    metadata_path=Path("deploy.docs.yaml"),
-    template_path=Path("my_template.md.j2"),  # optional
+    Path("my_workflow.yaml"),
+    Path("output/my_workflow.md"),
+    metadata_path=Path("my_workflow.docs.yaml"),
+    template_path=Path(
+        "my_template.md.j2"
+    ),  # note: a custom template is required to access custom fields
     metadata_model=TeamMetadata,
 )
 ```
 
-The extra fields go in the metadata file:
+A corresponding metadata file could be as follows:
 
 ```yaml
 owner: platform
 tags: [ci, deploy]
-examples: []
 ```
 
-They are available on `docs` in your template, for example `{{ docs.owner }}`. Unknown keys and missing required fields are reported as a `MetadataFileError`.
+The custom fields can be accessed in the template via `docs`:
+
+```
+## Owner
+{{ docs.owner }}
+```
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
