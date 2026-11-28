@@ -20,3 +20,37 @@ This reads the reusable workflow `deploy.yaml` and the optional metadata file `d
 ### Output
 
 The generated Markdown has the workflow name as the title, then the description, then a Definition section with Inputs, Secrets and Outputs tables, then an Examples section with a caller snippet for each example.
+
+## Advanced: custom metadata model
+
+From Python, you can define your own metadata model with extra fields and pass it to `render`. It must subclass `WorkflowMetadata`, so `description` and `examples` are inherited and stay optional.
+
+```python
+from pathlib import Path
+
+from workflowmd import DEFAULT_TEMPLATE, WorkflowMetadata, render
+
+
+class TeamMetadata(WorkflowMetadata):
+    owner: str
+    tags: list[str] = []
+
+
+render(
+    Path("deploy.yaml"),
+    Path("my_template.md.j2"),
+    Path("output/deploy.md"),
+    metadata_path=Path("deploy.docs.yaml"),
+    metadata_model=TeamMetadata,
+)
+```
+
+The extra fields go in the metadata file:
+
+```yaml
+owner: platform
+tags: [ci, deploy]
+examples: []
+```
+
+They are available on `docs` in your template, for example `{{ docs.owner }}`. Unknown keys and missing required fields are reported as a `MetadataFileError`.

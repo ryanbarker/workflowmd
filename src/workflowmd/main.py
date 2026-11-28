@@ -59,13 +59,19 @@ def _format_errors(exc: ValidationError) -> list[str]:
     ]
 
 
-def _load_metadata(metadata_path: Path) -> WorkflowMetadata:
+def _load_metadata(
+    metadata_path: Path, model: type[WorkflowMetadata] = WorkflowMetadata
+) -> WorkflowMetadata:
     try:
         raw = yaml.safe_load(metadata_path.read_text()) or {}
     except yaml.YAMLError as exc:
         raise MetadataFileError([f"invalid YAML: {exc}"]) from exc
+    return _validate_metadata(raw, model)
+
+
+def _validate_metadata(raw: object, model: type[WorkflowMetadata]) -> WorkflowMetadata:
     try:
-        return WorkflowMetadata.model_validate(raw)
+        return model.model_validate(raw)
     except ValidationError as exc:
         raise MetadataFileError(_format_errors(exc)) from exc
 
@@ -104,9 +110,13 @@ def render(
     template_path: Path,
     output_path: Path,
     metadata_path: Path | None = None,
+    metadata_model: type[WorkflowMetadata] = WorkflowMetadata,
 ) -> None:
     workflow = _load_workflow(workflow_path)
-    docs = _load_metadata(metadata_path) if metadata_path else WorkflowMetadata()
+    if metadata_path:
+        docs = _load_metadata(metadata_path, metadata_model)
+    else:
+        docs = _validate_metadata({}, metadata_model)
     _check_examples(docs, workflow)
     env = Environment(
         loader=FileSystemLoader([template_path.parent, DEFAULT_TEMPLATE.parent]),

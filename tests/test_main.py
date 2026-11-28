@@ -412,3 +412,98 @@ class TestRender:
 
         # Then
         assert any("colour" in p for p in excinfo.value.problems)
+
+
+class TestCustomMetadataModel:
+    class TeamMetadata(WorkflowMetadata):
+        owner: str
+        tags: list[str] = []
+
+    def test_custom_fields_are_available_to_the_template(
+        self, workflow_file: Path, write, tmp_path: Path
+    ):
+        # Given
+        metadata = write("m.yaml", "owner: platform\ntags: [ci, deploy]\n")
+        template = write("t.md.j2", "{{ docs.owner }}: {{ docs.tags | join(',') }}\n")
+        output = tmp_path / "out.md"
+
+        # When
+        render(workflow_file, template, output, metadata, metadata_model=self.TeamMetadata)
+
+        # Then
+        assert output.read_text() == "platform: ci,deploy\n"
+
+    def test_inherited_fields_are_optional(self, workflow_file: Path, write, tmp_path: Path):
+        # Given
+        metadata = write("m.yaml", "owner: platform\n")
+        output = tmp_path / "out.md"
+
+        # When
+        render(workflow_file, DEFAULT_TEMPLATE, output, metadata, metadata_model=self.TeamMetadata)
+
+        # Then
+        assert "No examples provided" in output.read_text()
+
+    def test_examples_are_still_cross_checked(self, workflow_file: Path, write, tmp_path: Path):
+        # Given
+        metadata = write("m.yaml", "owner: x\nexamples:\n  - title: T\n    with: {colour: red}\n")
+
+        # When
+        with pytest.raises(ExampleValueError) as excinfo:
+            render(
+                workflow_file,
+                DEFAULT_TEMPLATE,
+                tmp_path / "o.md",
+                metadata,
+                metadata_model=self.TeamMetadata,
+            )
+
+        # Then
+        assert any("colour" in p for p in excinfo.value.problems)
+
+    def test_missing_custom_field_is_reported(self, workflow_file: Path, write, tmp_path: Path):
+        # Given
+        metadata = write("m.yaml", "tags: [a]\n")
+
+        # When
+        with pytest.raises(MetadataFileError) as excinfo:
+            render(
+                workflow_file,
+                DEFAULT_TEMPLATE,
+                tmp_path / "o.md",
+                metadata,
+                metadata_model=self.TeamMetadata,
+            )
+
+        # Then
+        assert excinfo.value.problems == ["owner: Field required"]
+
+    def test_required_custom_field_without_metadata_file(self, workflow_file: Path, tmp_path: Path):
+        # When
+        with pytest.raises(MetadataFileError) as excinfo:
+            render(
+                workflow_file,
+                DEFAULT_TEMPLATE,
+                tmp_path / "o.md",
+                metadata_model=self.TeamMetadata,
+            )
+
+        # Then
+        assert excinfo.value.problems == ["owner: Field required"]
+
+    def test_unknown_keys_are_still_rejected(self, workflow_file: Path, write, tmp_path: Path):
+        # Given
+        metadata = write("m.yaml", "owner: x\nbogus: 1\n")
+
+        # When
+        with pytest.raises(MetadataFileError) as excinfo:
+            render(
+                workflow_file,
+                DEFAULT_TEMPLATE,
+                tmp_path / "o.md",
+                metadata,
+                metadata_model=self.TeamMetadata,
+            )
+
+        # Then
+        assert excinfo.value.problems == ["bogus: Extra inputs are not permitted"]
